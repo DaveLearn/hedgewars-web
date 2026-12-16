@@ -183,6 +183,12 @@ begin
     isStarted:= true;
 end;
 
+// The mouse has moved, while it belongs to the game
+procedure WebMouse(X, Y: LongInt);
+begin
+    ProcessMouseMotion(X, Y);
+end;
+
 // The page's window has a new size
 procedure WebResize(Width, Height: LongInt);
 begin

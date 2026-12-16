@@ -151,15 +151,25 @@ function showResults(finished) {
   $('results').replaceChildren(el('h2', { textContent: title?.[1] ?? 'The match is over' }), el('ul', {}, ...list)); $('results').hidden = false;
 }
 let hinted; function hint(t) { if (t === hinted) return; hinted = t; $('hint').textContent = t; $('hint').hidden = !t; }
-// The mouse belongs to the game until Esc
-function locked() { const on = document.pointerLockElement?.id === 'canvas'; $('game').classList.toggle('locked', on); if (match?.started) hint(on ? '' : 'Click to play'); }
+// A click on the picture lends the mouse to the game, until Esc. Before and
+// after that the game sees nothing of it.
+const lent = () => document.pointerLockElement?.id === 'canvas';
+async function lend(again = true) {
+  const c = $('canvas'); if (!c || !match?.started) return;
+  c.focus();
+  // Right after Esc browsers refuse for about a second
+  try { await c.requestPointerLock(); } catch { if (again) setTimeout(() => { if (!lent()) lend(false); }, 1300); }
+}
+for (const kind of ['mousemove', 'mousedown', 'mouseup', 'wheel']) addEventListener(kind, e => {
+  if (!match || e.target.id !== 'canvas') return;
+  if (!lent()) { e.stopImmediatePropagation(); if (kind === 'mousedown') { e.preventDefault(); if (e.button === 0) lend(); } } else if (kind === 'mousemove') { e.stopImmediatePropagation(); match.mouse(e.movementX, e.movementY); }
+}, { capture: true, passive: false });
+function locked() { const on = lent(); $('game').classList.toggle('locked', on); if (match?.started) hint(on ? '' : 'Click to play'); }
 document.addEventListener('pointerlockchange', locked);
-// Asked for too early, or in a window that isn't in front: the next click asks again
-addEventListener('unhandledrejection', e => { if (/pointer.?lock|not focused|WrongDocument|exited the lock/i.test(String(e.reason))) e.preventDefault(); });
 addEventListener('resize', () => match?.resize());
 // Esc would ask to quit; the bar does that
 addEventListener('keydown', e => { if (match && e.key === 'Escape') e.stopImmediatePropagation(); }, true);
-$('back').onclick = () => { const c = $('canvas'); c.focus(); c.requestPointerLock()?.catch?.(() => {}); };
+$('back').onclick = () => lend();
 $('pause').onclick = () => { if (room.online) room.pause(); else match.give(new Uint8Array([1, 73])); $('canvas').focus(); };
 $('quit').onclick = () => { if (confirm(room.online ? 'Leave this match? Your hedgehogs go with you.' : 'End this match?')) finish(false); };
 $('full').onclick = async () => { if (document.fullscreenElement) await document.exitFullscreen(); else await document.documentElement.requestFullscreen(); $('canvas').focus(); };

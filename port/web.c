@@ -95,3 +95,8 @@ __attribute__((constructor)) static void noPauses(void) {
 void SDL_QuitSubSystem(uint32_t flags);
 void Mix_CloseAudio(void);
 EMSCRIPTEN_KEEPALIVE void web_quit(void) { thinking = 0; Mix_CloseAudio(); SDL_QuitSubSystem(0x20 | 0x10 | 0x200 | 0x4000); }
+
+// ---- The mouse: see hooks.h ----------------------------------------------
+int web_SetRelativeMouseMode(int on) { return 0; }
+int web_ShowCursor(int toggle) { return 1; }
+void web_WarpMouseInWindow(void *w, int x, int y) {}

@@ -8,3 +8,7 @@
 #define SDL_DestroySemaphore web_DestroySemaphore
 #define SDL_SemWait web_SemWait
 #define SDL_SemPost web_SemPost
+// The mouse is the page's, which lends it to the game (WebMouse)
+#define SDL_SetRelativeMouseMode web_SetRelativeMouseMode
+#define SDL_ShowCursor web_ShowCursor
+#define SDL_WarpMouseInWindow web_WarpMouseInWindow

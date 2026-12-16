@@ -81,6 +81,7 @@ export class Match {
   // Labels have a fixed number of lines, so very fine screens get a little less detail and readable text
   size() { const k = Math.min(devicePixelRatio || 1, Math.max(1, 1200 / this.canvas.clientHeight)); return [Math.round(this.canvas.clientWidth * k), Math.round(this.canvas.clientHeight * k)]; }
   resize() { if (this.started && !this.over) this.M._WebResize(...this.size()); }
+  mouse(x, y) { if (this.started && !this.over) { const k = this.canvas.width / this.canvas.clientWidth; this.M._WebMouse(Math.round(x * k), Math.round(y * k)); } }
   // Messages for the engine, from other players
   give(b) {
     if (this.over) return;
