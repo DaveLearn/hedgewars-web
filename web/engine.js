@@ -78,7 +78,8 @@ export class Match {
     for (const b of this.waiting.splice(0)) this.give(b);
     return true;
   }
-  size() { const k = devicePixelRatio || 1; return [Math.round(this.canvas.clientWidth * k), Math.round(this.canvas.clientHeight * k)]; }
+  // Labels have a fixed number of lines, so very fine screens get a little less detail and readable text
+  size() { const k = Math.min(devicePixelRatio || 1, Math.max(1, 1200 / this.canvas.clientHeight)); return [Math.round(this.canvas.clientWidth * k), Math.round(this.canvas.clientHeight * k)]; }
   resize() { if (this.started && !this.over) this.M._WebResize(...this.size()); }
   // Messages for the engine, from other players
   give(b) {
@@ -93,7 +94,7 @@ export class Match {
       const m = b.subarray(i + 1, i + 1 + b[i]), kind = String.fromCharCode(m[0]), text = () => dec.decode(m.subarray(1, -2));
       if (kind === 'C') this.give2(join(this.what.config.map(message)));
       else if (kind === '?') this.give2(message('!'));
-      else if (kind === 'i') this.on.stat(String.fromCharCode(m[1]), dec.decode(m.subarray(2, -2)));
+      else if (kind === 'i') this.on.stat(String.fromCharCode(m[1]), dec.decode(m.subarray(2)));
       else if (kind === 'E') this.stop(text());
       else if (kind === 'q') this.finished = true;
       else if (!'eQHmVvW~'.includes(kind)) out.push(b.subarray(i, i + 1 + b[i]));

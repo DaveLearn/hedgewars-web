@@ -141,7 +141,7 @@ async function startMatch(what, { seat, spectate }) {
 function endMatch() { const m = match; match = null; if (m && !m.over) m.end(); $('game').hidden = true; document.body.style.overflow = ''; $('game').querySelector('canvas')?.remove(); }
 function finish(finished) {
   endMatch(); show('room'); showResults(finished);
-  room.over(matchNumber); showRoom();
+  room.over(matchNumber, finished); showRoom();
 }
 const SAY = { D: (n, w) => `The best shot: ${w}, with ${n} points of damage`, k: (n, w) => `The most in one turn: ${w}, who got ${n}`, K: n => `${n} hedgehogs met their end`, s: (n, w) => `${w} hit their own side, for ${n} points`, S: (n, w) => `${w} got rid of ${n} of their own hedgehogs`, B: (n, w) => `${w} skipped ${n} turns` };
 function showResults(finished) {

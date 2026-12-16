@@ -50,7 +50,7 @@ export class HostRoom {
           else if (m.team) this.changeTeam(m.id, m.team, seat);
           else if (m.drop) this.dropTeam(m.drop, seat);
           else if (m.at) this.people.get(seat).at = m.at;       // what they send from now on belongs to this match
-          else if (m.over !== undefined && m.over === this.match?.what.number) this.left(seat);
+          else if (m.over !== undefined && m.over === this.match?.what.number) this.left(seat, m.finished);
         }
       },
       leave: () => { if (here) { here = false; this.gone(seat); this.people.delete(seat); this.teams = this.teams.filter(t => t.seat !== seat); this.changed(); } },
@@ -90,13 +90,13 @@ export class HostRoom {
     for (const [seat, p] of this.people) if (seat !== from && p.watching && (!clan || color(seat).some(c => color(from).includes(c)))) { if (seat === 1) this.on.moves(b); else p.send(b); }
   }
   // Someone's engine has stopped, at the end or before
-  left(seat) { const p = this.people.get(seat); p.watching = false; if (!p.playing) return; this.gone(seat); p.playing = false; this.changed(); }
+  left(seat, finished) { const p = this.people.get(seat); p.watching = false; if (!p.playing) return; if (!finished) this.gone(seat); p.playing = false; this.changed(); }
   gone(seat) {
     const { match } = this;
     if (!match || !this.people.get(seat)?.playing) return;
     for (const t of match.what.teams) if (t.seat === seat && !match.gone.has(t)) { match.gone.add(t); this.pass(message('F' + t.name), seat); }
   }
-  over(number) { if (number === this.match?.what.number) { this.left(1); this.change({ seed: newSeed() }); } }
+  over(number, finished) { if (number === this.match?.what.number) { this.left(1, finished); this.change({ seed: newSeed() }); } }
   pause() { this.paused = !this.paused; const b = message('I'); for (const [seat, p] of this.people) if (p.watching) { if (seat === 1) this.on.moves(b); else p.send(b); } }
 }
 function* chunks(b) { for (let i = 0; i < b.length; i += 60000) yield b.slice(i, i + 60000); }
@@ -113,5 +113,5 @@ export class GuestRoom {
   changeTeam(id, team) { this.send({ id, team }); }
   dropTeam(drop) { this.send({ drop }); }
   heard(bytes) { this.send(bytes); }
-  over(number) { this.send({ over: number }); }
+  over(number, finished) { this.send({ over: number, finished }); }
 }
