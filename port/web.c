@@ -87,4 +87,11 @@ int web_SemPost(void *s) { return 0; }
 
 // SDL would pause the whole engine after every picture, seeing that it can
 int SDL_SetHint(const char *name, const char *value);
-__attribute__((constructor)) static void noPauses(void) { SDL_SetHint("SDL_EMSCRIPTEN_ASYNCIFY", "0"); }
+__attribute__((constructor)) static void noPauses(void) {
+  SDL_SetHint("SDL_EMSCRIPTEN_KEYBOARD_ELEMENT", "#canvas");   // the rest of the page has keys of its own
+  SDL_SetHint("SDL_EMSCRIPTEN_ASYNCIFY", "0"); }
+
+// Lets go of the page when a match is over; the next one gets a new engine
+void SDL_QuitSubSystem(uint32_t flags);
+void Mix_CloseAudio(void);
+EMSCRIPTEN_KEEPALIVE void web_quit(void) { thinking = 0; Mix_CloseAudio(); SDL_QuitSubSystem(0x20 | 0x10 | 0x200 | 0x4000); }

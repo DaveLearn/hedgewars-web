@@ -48,6 +48,7 @@ target_compile_options(hwengine PRIVATE ${PORTS} -O3 -w -fno-strict-aliasing -fw
 target_link_options(hwengine PRIVATE ${PORTS} -O3 -sSUPPORT_LONGJMP=wasm -sSTACK_SIZE=8MB
   -sMODULARIZE -sEXPORT_NAME=createHedgewars -sENVIRONMENT=web,worker,node -sALLOW_MEMORY_GROWTH -sINITIAL_MEMORY=128MB
   -sFORCE_FILESYSTEM -sINVOKE_RUN=0 -sEXIT_RUNTIME=0 -sMIN_WEBGL_VERSION=1 -sMAX_WEBGL_VERSION=2
-  -sASYNCIFY "-sASYNCIFY_ONLY=@${CMAKE_SOURCE_DIR}/port/thinking.txt"
-  -sEXPORTED_FUNCTIONS=_main,_WebStep
+  --profiling-funcs -sASYNCIFY "-sASYNCIFY_ONLY=@${CMAKE_SOURCE_DIR}/port/thinking.txt"
+  -sEXPORTED_FUNCTIONS=_main,_WebStep,_WebResize
   -sEXPORTED_RUNTIME_METHODS=FS,callMain,HEAPU8)
+set_target_properties(hwengine PROPERTIES LINK_DEPENDS ${CMAKE_SOURCE_DIR}/port/thinking.txt)

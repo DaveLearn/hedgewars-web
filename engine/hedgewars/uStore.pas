@@ -31,6 +31,7 @@ procedure StoreLoad(reload: boolean);
 procedure StoreRelease(reload: boolean);
 procedure RenderHealth(var Hedgehog: THedgehog);
 function makeHealthBarTexture(w, h, Color: Longword): PTexture;
+{$IFDEF WEBGL}procedure ResizeWindow;{$ENDIF}
 procedure AddProgress;
 procedure FinishProgress;
 function  LoadImage(const filename: shortstring; imageFlags: LongInt): PSDL_Surface;
@@ -1282,7 +1283,7 @@ begin
 
         // SDL_WINDOW_RESIZABLE makes the window resizable and
         //  respond to rotation events on mobile devices
-        flags:= SDL_WINDOW_OPENGL or SDL_WINDOW_SHOWN or SDL_WINDOW_RESIZABLE;
+        flags:= SDL_WINDOW_OPENGL or SDL_WINDOW_SHOWN{$IFNDEF WEBGL} or SDL_WINDOW_RESIZABLE{$ENDIF};
 
         {$IFDEF MOBILE}
         if isPhone() then
@@ -1345,6 +1346,15 @@ begin
         UpdateLandTexture(0, LAND_WIDTH, 0, LAND_HEIGHT, false);
         end;
 end;
+
+{$IFDEF WEBGL}
+procedure ResizeWindow;
+begin
+    SDL_SetWindowSize(SDLwindow, cScreenWidth, cScreenHeight);
+    AmmoMenuInvalidated:= true;
+    RendererResize();
+end;
+{$ENDIF}
 
 // for sdl1.2 we directly call SDL_WarpMouse()
 // for sdl2 we provide a SDL_WarpMouse() which just calls this function

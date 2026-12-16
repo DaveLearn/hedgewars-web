@@ -183,6 +183,14 @@ begin
     isStarted:= true;
 end;
 
+// The page's window has a new size
+procedure WebResize(Width, Height: LongInt);
+begin
+    cNewScreenWidth:= max(2 * (Width div 2), cMinScreenWidth);
+    cNewScreenHeight:= max(2 * (Height div 2), cMinScreenHeight);
+    cScreenResizeDelay:= RealTicks + 100;
+end;
+
 // Now: the picture's own time in ms. The result: 1 while the game goes on
 function WebStep(Now: LongWord): LongInt;
 var event: TSDL_Event;
@@ -330,7 +338,11 @@ game to freeze if one online player minimizes Hedgewars. *)
             cScreenWidth:= cWindowedWidth;
             cScreenHeight:= cWindowedHeight;
 
+{$IFDEF WEBGL}
+            ResizeWindow;
+{$ELSE}
             ParseCommand('fullscr '+intToStr(LongInt(cFullScreen)), true);
+{$ENDIF}
             if cWindowedMaximized then
                 WriteLnToConsole('window resize: ' + IntToStr(cScreenWidth) + ' x ' + IntToStr(cScreenHeight) + ' (maximized)')
             else

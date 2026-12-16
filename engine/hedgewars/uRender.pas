@@ -102,6 +102,7 @@ procedure SetColorPointer(p: Pointer;n: Integer); inline;
 
 procedure UpdateModelviewProjection(); inline;
 
+{$IFDEF WEBGL}procedure RendererResize();{$ENDIF}
 procedure openglPushMatrix      (); inline;
 procedure openglPopMatrix       (); inline;
 procedure openglTranslatef      (X, Y, Z: GLfloat); inline;
@@ -656,6 +657,21 @@ glViewport(0, 0, cScreenWidth, cScreenHeight);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
     // disable/lower perspective correction (will not need it anyway)
 end;
+
+{$IFDEF WEBGL}
+// A canvas can change size and keep everything it has loaded
+procedure RendererResize();
+begin
+    glViewport(0, 0, cScreenWidth, cScreenHeight);
+    uMatrix.initModule;
+    hglMatrixMode(MATRIX_MODELVIEW);
+    hglScalef(2.0 / cScreenWidth, -2.0 / cScreenHeight, 1.0);
+    hglTranslatef(0, -cScreenHeight / 2, 0);
+    cScaleFactor:= cDefaultZoomLevel;
+    UpdateViewLimits();
+    UpdateModelviewProjection;
+end;
+{$ENDIF}
 
 procedure openglLoadIdentity(); inline;
 begin

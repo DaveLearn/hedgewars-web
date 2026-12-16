@@ -17,6 +17,15 @@ ccache = ">=4.14.4,<5"
 EMSDK_DIR = "$PIXI_PROJECT_ROOT/../qcde-claude/.emsdk"
 
 [tasks]
+# The released game: its data, and the original of engine/
+fetch = """bash -c 'mkdir -p .download/x && curl -fL -o .download/hw.tar.bz2 https://www.hedgewars.org/download/releases/hedgewars-src-1.0.3.tar.bz2 && \
+  echo "c5c1877c0bae1354c75d2b9527b6f9a9f79e99932e5d08b1f6f7de1708066130  .download/hw.tar.bz2" | sha256sum -c && tar xjf .download/hw.tar.bz2 -C .download/x'"""
 configure = """bash -c 'source $EMSDK_DIR/emsdk_env.sh >/dev/null 2>&1 && unset CFLAGS CPPFLAGS LDFLAGS && \
   emcmake cmake -S . -B build/client -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER_LAUNCHER=ccache'"""
 build = { cmd = "bash -c 'source $EMSDK_DIR/emsdk_env.sh >/dev/null 2>&1 && unset CFLAGS CPPFLAGS LDFLAGS && embuilder build sdl2 freetype harfbuzz sdl2_ttf >/dev/null 2>&1 && ninja -k 0 -C build/client'", depends-on = ["configure"] }
+
+# Assembles the whole site in build/site (a checkout of gh-pages) and serves
+# it locally; publish-site commits and pushes it to GitHub Pages.
+stage = "python3 web/stage.py"
+serve = { cmd = "python3 web/serve.py 8151 build/site", depends-on = ["stage"] }
+publish-site = { cmd = "bash web/publish_site.sh", depends-on = ["stage"] }

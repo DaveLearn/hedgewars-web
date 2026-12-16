@@ -2110,8 +2110,10 @@ if (not cHasFocus) and (not isPaused) then
 // when created SDL receives an exposure event that calls UndampenAudio at full power, muting audio
 exit;
 {$ENDIF}
+{$IFNDEF WEBGL}  // the page deals with this: others may be playing on
 if (not cHasFocus) and (GameState <> gsConfirm) then
     ParseCommand('quit', true);
+{$ENDIF}
 
 {$IFDEF USE_VIDEO_RECORDING}
 // do not change volume during prerecording as it will affect sound in video file

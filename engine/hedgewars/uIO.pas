@@ -35,6 +35,7 @@ procedure LoadRecordFromFile(fileName: shortstring);
 procedure SendStat(sit: TStatInfoType; s: shortstring);
 procedure IPCWaitPongEvent;
 procedure IPCCheckSock;
+{$IFDEF WEBGL}function TicksBehind: LongInt;{$ENDIF}
 procedure NetGetNextCmd;
 procedure doPut(putX, putY: LongInt; fromAI: boolean);
 
@@ -42,7 +43,8 @@ implementation
 uses uConsole, uConsts, uVariables, uCommands, uUtils, uDebug, uLocale, uSound;
 
 const
-    cSendEmptyPacketTime = 1000;
+    // How long others wait to see what this player does
+    cSendEmptyPacketTime = {$IFDEF WEBGL}100{$ELSE}1000{$ENDIF};
     cSendBufferSize = 1024;
 
 type PCmd = ^TCmd;
@@ -55,6 +57,8 @@ type PCmd = ^TCmd;
             2: (str: shortstring);
             end;
 
+{$IFDEF WEBGL}var lastTicks: Word;  // the newest time heard from whoever is playing
+{$ENDIF}
 var IPCSock: PTCPSocket;
     fds: PSDLNet_SocketSet;
     isPonged: boolean;
@@ -214,6 +218,9 @@ case s[1] of
     if (not isProcessed) then
     begin
         loTicks:= SDLNet_Read16(@s[byte(s[0]) - 1]);
+{$IFDEF WEBGL}
+        if (s[1] <> 's') and (s[1] <> 'b') and (s[1] <> 'h') and (s[1] <> 'F') and (s[1] <> 'G') then lastTicks:= loTicks;
+{$ENDIF}
         AddCmd(loTicks, s);
         AddFileLog('[IPC in] ' + sanitizeCharForLog(s[1]) + ' ticks ' + IntToStr(lastcmd^.loTime));
     end
@@ -385,6 +392,20 @@ if (flushDelayTicks >= cSendEmptyPacketTime) then
      flushBuffer()
     end
 end;
+
+{$IFDEF WEBGL}
+// How far this game is behind the one that is playing, in ms
+function TicksBehind: LongInt;
+var n: LongWord;
+begin
+    n:= 0;
+    if headcmd <> nil then
+        n:= (LongWord(lastTicks) + 65536 - (GameTicks and $FFFF)) and $FFFF;
+    if n > 60000 then
+        n:= 0;
+    TicksBehind:= LongInt(n)
+end;
+{$ENDIF}
 
 procedure NetGetNextCmd;
 var tmpflag: boolean;

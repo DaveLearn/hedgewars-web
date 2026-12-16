@@ -82,7 +82,14 @@ if GameType <> gmtRecord then
     if Lag > 100 then
         Lag:= 100
     else if (GameType = gmtSave) or (fastUntilLag and (GameType = gmtNet)) then
-        Lag:= 2500;
+        Lag:= 2500{$IFDEF WEBGL}
+    // Someone who started later, or whose browser was busy, catches up
+    else if (GameType = gmtNet) and CurrentTeam^.ExtDriven then
+        begin
+        if TicksBehind > 3000 then Lag:= Lag * 8
+        else if TicksBehind > 600 then Lag:= Lag * 2
+        else if TicksBehind > 300 then Lag:= Lag + Lag div 4
+        end{$ENDIF};
 
     if (GameType = gmtDemo) then
         if isSpeed then
