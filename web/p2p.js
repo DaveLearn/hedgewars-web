@@ -1,6 +1,6 @@
 // Finds the host of an invite link and connects to it directly, over WebRTC.
 // The same file is in qz-web, armagetron-web, notblood-web, openra-web,
-// srb2kart-web and mrboom-web (https://github.com/DaveLearn): change it in all.
+// srb2kart-web, mrboom-web and hedgewars-web (https://github.com/DaveLearn): change it in all.
 //
 // Browsers need someone to pass on the first few messages. Trystero does that
 // over public Nostr relays or BitTorrent trackers, encrypted with the room
