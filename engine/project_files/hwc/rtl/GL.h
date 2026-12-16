@@ -6,6 +6,10 @@
 #include "GL/gl.h"
 #endif
 
+#ifdef __EMSCRIPTEN__
+#include "GL/glext.h"
+#endif
+
 /* emscripten cannot find these functions */
 #ifdef EMSCRIPTEN
 void glGetProgramInfoLog(GLuint program, GLsizei maxLength, GLsizei *length, GLchar *infoLog);
@@ -36,3 +40,5 @@ void glCompileShader(GLuint shader);
 //void glShaderSource(GLuint shader, GLsizei count,/* const dropped for pas2c compat */ GLchar **string, const GLint *length);
 void glShaderSource(GLuint shader, GLsizei count, const GLchar *const*string, const GLint *length);
 #endif
+
+void fpcrtl_glShaderSource(GLuint shader, GLsizei count, GLchar **string, const GLint *length);

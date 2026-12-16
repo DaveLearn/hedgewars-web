@@ -1,7 +1,22 @@
 [workspace]
 name = "hedgewars-web"
+description = "Hedgewars in the browser, with peer-to-peer multiplayer"
 channels = ["conda-forge"]
 platforms = ["linux-64"]
 
 [dependencies]
 ghc = "9.8.*"
+cmake = ">=3.28"
+ninja = "*"
+python = "3.12.*"
+git = "*"
+ccache = ">=4.14.4,<5"
+
+[activation.env]
+# Emscripten, installed by the qz-web checkout next door.
+EMSDK_DIR = "$PIXI_PROJECT_ROOT/../qcde-claude/.emsdk"
+
+[tasks]
+configure = """bash -c 'source $EMSDK_DIR/emsdk_env.sh >/dev/null 2>&1 && unset CFLAGS CPPFLAGS LDFLAGS && \
+  emcmake cmake -S . -B build/client -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER_LAUNCHER=ccache'"""
+build = { cmd = "bash -c 'source $EMSDK_DIR/emsdk_env.sh >/dev/null 2>&1 && unset CFLAGS CPPFLAGS LDFLAGS && embuilder build sdl2 freetype harfbuzz sdl2_ttf >/dev/null 2>&1 && ninja -k 0 -C build/client'", depends-on = ["configure"] }

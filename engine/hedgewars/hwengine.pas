@@ -169,6 +169,31 @@ begin
 end;
 
 ///////////////////////////////////////////////////////////////////////////////
+{$IFDEF WEBGL}
+// A browser wants its thread back after every picture: the page calls
+// WebStep once per picture, and that is one round of the loop below.
+var PrevTime: LongWord;
+    isTerminated, isStarted: boolean;
+    previousGameState: TGameState;
+
+procedure MainLoop;
+begin
+    previousGameState:= gsStart;
+    isTerminated:= false;
+    isStarted:= true;
+end;
+
+// Now: the picture's own time in ms. The result: 1 while the game goes on
+function WebStep(Now: LongWord): LongInt;
+var event: TSDL_Event;
+    CurrTime: LongWord;
+    wheelEvent: boolean;
+begin
+    WebStep:= 0;
+    if isStarted and (not isTerminated) and allOK then
+    begin
+        if PrevTime = 0 then PrevTime:= Now;
+{$ELSE}
 procedure MainLoop;
 var event: TSDL_Event;
     PrevTime, CurrTime: LongWord;
@@ -181,6 +206,7 @@ begin
     PrevTime:= SDL_GetTicks;
     while (not isTerminated) and allOK do
     begin
+{$ENDIF}
         wheelEvent:= false;
         SDL_PumpEvents();
 
@@ -319,15 +345,22 @@ game to freeze if one online player minimizes Hedgewars. *)
                 SendIPC('W' + IntToStr(cScreenWidth) + 'x' + IntToStr(cScreenHeight));
         end;
 
+{$IFDEF WEBGL}
+        CurrTime:= Now;
+        if PrevTime < CurrTime then
+{$ELSE}
         CurrTime:= SDL_GetTicks();
         if PrevTime + longword(cTimerInterval) <= CurrTime then
+{$ENDIF}
         begin
             isTerminated:= isTerminated or DoTimer(CurrTime - PrevTime);
             PrevTime:= CurrTime;
         end
         else SDL_Delay(1);
         IPCCheckSock();
-
+{$IFDEF WEBGL}
+        if (not isTerminated) and allOK then WebStep:= 1;
+{$ENDIF}
     end;
 end;
 
@@ -481,8 +514,10 @@ procedure Game;
 begin
     initEverything(true);
     GameRoutine;
+{$IFNDEF WEBGL}
     // clean up all the memory allocated
     freeEverything(true);
+{$ENDIF}
 end;
 ///////////////////////////////////////////////////////////////////////////////
 // preInitEverything - init variables that are going to be ovewritten by arguments

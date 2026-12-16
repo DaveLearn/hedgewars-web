@@ -5,6 +5,7 @@ import Prelude hiding ((<>))
 import Text.PrettyPrint.HughesPJ
 import Data.Maybe
 import Data.Char
+import Control.Monad
 import Text.Parsec.Prim hiding (State)
 import Control.Monad.State
 import System.IO
