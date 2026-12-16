@@ -151,8 +151,8 @@ function showResults(finished) {
   $('results').replaceChildren(el('h2', { textContent: title?.[1] ?? 'The match is over' }), el('ul', {}, ...list)); $('results').hidden = false;
 }
 let hinted; function hint(t) { if (t === hinted) return; hinted = t; $('hint').textContent = t; $('hint').hidden = !t; }
-// A click on the picture lends the mouse to the game, until Esc. Before and
-// after that the game sees nothing of it.
+// A click on the picture lends the mouse and keyboard to the game, until Esc.
+// Before and after that the game sees nothing of them.
 const lent = () => document.pointerLockElement?.id === 'canvas';
 async function lend(again = true) {
   const c = $('canvas'); if (!c || !match?.started) return;
@@ -162,13 +162,21 @@ async function lend(again = true) {
 }
 for (const kind of ['mousemove', 'mousedown', 'mouseup', 'wheel']) addEventListener(kind, e => {
   if (!match || e.target.id !== 'canvas') return;
-  if (!lent()) { e.stopImmediatePropagation(); if (kind === 'mousedown') { e.preventDefault(); if (e.button === 0) lend(); } } else if (kind === 'mousemove') { e.stopImmediatePropagation(); match.mouse(e.movementX, e.movementY); }
+  if (!lent()) { if (kind === 'mouseup') return; e.stopImmediatePropagation(); if (kind === 'mousedown') { e.preventDefault(); if (e.button === 0) lend(); } } else if (kind === 'mousemove') { e.stopImmediatePropagation(); match.mouse(e.movementX, e.movementY); }
 }, { capture: true, passive: false });
-function locked() { const on = lent(); $('game').classList.toggle('locked', on); if (match?.started) hint(on ? '' : 'Click to play'); }
+const held = new Map();
+for (const kind of ['keydown', 'keypress', 'keyup']) addEventListener(kind, e => {
+  if (!match || e.target.id !== 'canvas' || letting) return;
+  // Esc would ask to quit; the bar does that
+  if (!lent() || e.key === 'Escape') e.stopImmediatePropagation();
+  else if (kind === 'keydown') held.set(e.code, e); else if (kind === 'keyup') held.delete(e.code);
+}, true);
+let letting = false;
+// Keys that were down when the game lost the keyboard are up, as far as it knows
+function letGo() { letting = true; for (const { code, key, keyCode, location } of held.values()) $('canvas')?.dispatchEvent(new KeyboardEvent('keyup', { code, key, keyCode, which: keyCode, location, bubbles: true })); held.clear(); letting = false; }
+function locked() { const on = lent(); if (!on) letGo(); $('game').classList.toggle('locked', on); if (match?.started) hint(on ? '' : 'Click to play'); }
 document.addEventListener('pointerlockchange', locked);
 addEventListener('resize', () => match?.resize());
-// Esc would ask to quit; the bar does that
-addEventListener('keydown', e => { if (match && e.key === 'Escape') e.stopImmediatePropagation(); }, true);
 $('back').onclick = () => lend();
 $('pause').onclick = () => { if (room.online) room.pause(); else match.give(new Uint8Array([1, 73])); $('canvas').focus(); };
 $('quit').onclick = () => { if (confirm(room.online ? 'Leave this match? Your hedgehogs go with you.' : 'End this match?')) finish(false); };
