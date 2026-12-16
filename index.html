@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="dark">
+<title>Hedgewars</title>
+<style>
+  :root { --ink: #f6f0ff; --dim: #b9b3d9; --edge: #4b4490; --deep: #0c0a33; --panel: #16134cf2; --gold: #ffd21f; --go: #f07b00; }
+  * { box-sizing: border-box; } [hidden] { display: none !important; }
+  html, body { margin: 0; height: 100%; background: #0b0830; color: var(--ink); font: 16px/1.5 system-ui, sans-serif; }
+  #menu { min-height: 100%; padding: 20px 16px 28px; background: url(data/ui/back.png) center / cover fixed; }
+  main { margin: 0 auto; width: min(1120px, 100%); } main.small { width: min(440px, 100%); }
+  h1 { margin: 0 auto 14px; width: min(340px, 70%); } h1 img { display: block; width: 100%; } main:not(.small) h1 { width: 190px; margin-bottom: 10px; }
+  h2 { margin: 0; font-size: 18px; } p { margin: 0; } a { color: var(--gold); }
+  .panel { background: var(--panel); border-radius: 10px; padding: 18px 20px; }
+  #home, #busy { display: grid; gap: 14px; }
+  #room { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: start; } @media (max-width: 820px) { #room { grid-template-columns: minmax(0, 1fr); } }
+  .top { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; } .top p { flex: 1 1 240px; }
+  input, select { font: inherit; color: var(--ink); background: var(--deep); border: 1px solid var(--edge); border-radius: 6px; padding: 7px 10px; min-width: 0; max-width: 100%; }
+  label { color: var(--dim); } .field { display: flex; gap: 12px; align-items: center; } .field input { flex: 1; }
+  button { font: inherit; font-weight: 700; padding: 10px 18px; color: #1d1200; background: var(--gold); border: 0; border-radius: 6px; cursor: pointer; }
+  button { white-space: nowrap; }
+  button.quiet { color: var(--ink); background: #37318a; } button:hover:not(:disabled) { filter: brightness(1.12); } button:disabled { opacity: .5; cursor: default; }
+  :focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; } canvas:focus-visible { outline: none; }
+  .soft { color: var(--dim); font-size: 14px; } .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  #error { margin-bottom: 12px; padding: 10px 14px; background: #7a1a1a; border-radius: 6px; } #error:empty { display: none; }
+  footer { margin-top: 14px; font-size: 14px; display: flex; flex-wrap: wrap; gap: 4px 18px; } footer a { color: var(--ink); text-shadow: 0 1px 3px #000; }
+  #teams { list-style: none; margin: 12px 0; padding: 0; display: grid; gap: 6px; } #teams:empty { display: none; }
+  #teams li { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto auto auto; gap: 10px; align-items: center; padding: 6px 8px; background: #0c0a3399; border-radius: 6px; }
+  #teams .who { min-width: 0; line-height: 1.25; } #teams .who b, #teams .who small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } #teams .who small { color: var(--dim); }
+  #teams button { padding: 5px 10px; font-size: 14px; } .swatch { width: 30px; height: 30px; padding: 0 !important; border: 2px solid #fff8; } #teams select { padding: 4px 6px; }
+  .hog { width: 40px; height: 40px; position: relative; overflow: hidden; } .hog i { position: absolute; left: 4px; top: 4px; width: 32px; height: 32px; background-repeat: no-repeat; } .hog i + i { top: -1px; }
+  #land { position: relative; width: 100%; aspect-ratio: 2; background: #0c0a33; border-radius: 6px; overflow: hidden; } #land canvas, #land img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+  .settings { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 12px; align-items: center; margin-top: 12px; } .settings select, .settings input { width: 100%; } .settings input[type=range] { padding: 0; accent-color: var(--gold); }
+  #results { grid-column: 1 / -1; } #results ul { margin: 6px 0 0; padding-left: 20px; }
+  #game { position: fixed; inset: 0; z-index: 5; background: #000; } #game canvas { position: absolute; inset: 0; width: 100% !important; height: 100% !important; outline: none; }
+  #bar { position: absolute; left: 10px; top: 10px; z-index: 2; display: flex; flex-wrap: wrap; gap: 6px; font-size: 14px; transition: opacity .25s; } #bar button { padding: 6px 12px; } .locked #bar { opacity: 0; pointer-events: none; }
+  #hint { position: absolute; left: 50%; top: 84px; transform: translateX(-50%); z-index: 2; padding: 10px 20px; background: #16134cf2; border-radius: 8px; font-size: 18px; font-weight: 600; text-align: center; pointer-events: none; }
+  #notice { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 9; padding: 10px 18px; background: #16134c; border: 1px solid var(--edge); border-radius: 8px; }
+  dialog { width: min(640px, calc(100vw - 24px)); max-height: calc(100vh - 24px); overflow: auto; padding: 18px 22px; background: #16134c; color: var(--ink); border: 1px solid var(--edge); border-radius: 10px; } dialog::backdrop { background: #000a; }
+  table { border-collapse: collapse; width: 100%; margin: 10px 0; font-size: 15px; } td { padding: 4px 12px 4px 0; border-bottom: 1px solid #ffffff1c; vertical-align: top; } td:first-child { color: var(--dim); }
+  kbd { font: inherit; font-weight: 700; color: var(--gold); }
+  #hogs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; margin: 12px 0; } @media (max-width: 560px) { #hogs { grid-template-columns: 1fr; } } #hogs > div { display: grid; grid-template-columns: 40px minmax(0, 1fr) minmax(0, 1fr); gap: 6px; align-items: center; }
+</style>
+</head>
+<body>
+<div id="menu"><main class="small">
+  <h1><img src="data/ui/title.png" alt="Hedgewars"></h1>
+  <p id="error" role="alert"></p>
+  <section id="home" class="panel" hidden>
+    <p id="invited" hidden>You've been invited to a game.</p>
+    <div class="field"><label for="name">Your name</label><input id="name" type="text" maxlength="20" autocomplete="nickname" spellcheck="false"></div>
+    <button id="join" hidden>Join the game</button>
+    <button id="host">Host a game</button>
+    <button id="single" class="quiet">Play on this computer</button>
+  </section>
+  <section id="busy" class="panel" hidden><h2 id="busytitle"></h2><p id="status" role="status"></p><div><button id="retry" class="quiet" hidden>Try again</button></div></section>
+  <section id="room" hidden>
+    <div class="panel top"><p id="people"></p><button id="invite" class="quiet" hidden>Copy invite link</button><button id="start">Start the match</button><button id="watch" hidden>Watch the match</button></div>
+    <div id="results" class="panel" hidden></div>
+    <div class="panel"><h2>Teams</h2><ul id="teams"></ul>
+      <div class="row"><button id="addmine" class="quiet">Add a team</button><button id="addcpu" class="quiet">Add a computer team</button></div>
+      <p id="room-for" class="soft" style="margin-top:10px"></p></div>
+    <div class="panel"><h2>Match</h2><div id="land" style="margin-top:12px"><canvas width="256" height="128"></canvas><img alt="" hidden></div>
+      <p id="about" class="soft" style="margin-top:8px"></p>
+      <div class="settings" id="settings">
+        <label for="s-land">Landscape</label><div class="row" style="flex-wrap:nowrap"><select id="s-land"></select><button id="reseed" class="quiet">New one</button></div>
+        <label for="s-size">Size</label><select id="s-size"></select>
+        <label for="s-detail">Detail</label><input id="s-detail" type="range" min="1" max="25">
+        <label for="s-theme">Theme</label><select id="s-theme"></select>
+        <label for="s-style">Style</label><select id="s-style"></select>
+        <label for="s-rules">Rules</label><select id="s-rules"></select>
+        <label for="s-weapons">Weapons</label><select id="s-weapons"></select>
+        <label for="s-turn">Turn time</label><select id="s-turn"></select>
+        <label for="s-health">Health</label><select id="s-health"></select>
+      </div></div>
+  </section>
+  <footer><a href="../netfest/">Netfest</a><a href="#" id="menuhelp">Controls</a><a href="#" id="exit" hidden>Leave this room</a><a href="SOURCE.md">Source and licences</a></footer>
+</main></div>
+<div id="game" hidden><div id="bar"><button id="back">Play</button><button id="invite2" class="quiet" hidden>Copy invite link</button><button id="pause" class="quiet">Pause</button><button id="controls" class="quiet">Controls</button><button id="full" class="quiet">Fullscreen</button><button id="quit" class="quiet">Leave the match</button></div><div id="hint"></div></div>
+<div id="notice" role="status" hidden></div>
+<dialog id="help"><h2>Controls</h2><table>
+  <tr><td>Walk, aim</td><td><kbd>← →</kbd> walk, <kbd>↑ ↓</kbd> aim</td></tr>
+  <tr><td>Fire</td><td><kbd>Space</kbd>. For many weapons, hold it for more power.</td></tr>
+  <tr><td>Choose a weapon</td><td><kbd>Right click</kbd>, then click one. Or <kbd>F1</kbd> to <kbd>F10</kbd>.</td></tr>
+  <tr><td>Pick a target</td><td><kbd>Click</kbd>, for air strikes, teleporting and the like</td></tr>
+  <tr><td>Jump</td><td><kbd>Enter</kbd> forwards, <kbd>Backspace</kbd> up (twice for a backflip)</td></tr>
+  <tr><td>Time before a bomb goes off</td><td><kbd>1</kbd> to <kbd>5</kbd> seconds</td></tr>
+  <tr><td>Precise aim</td><td>Hold <kbd>Left Shift</kbd></td></tr>
+  <tr><td>Change hedgehog</td><td><kbd>Tab</kbd>, when the weapon or the rules allow it</td></tr>
+  <tr><td>Look around</td><td>Move the mouse. <kbd>Wheel</kbd> zooms, <kbd>H</kbd> goes back to your hedgehog.</td></tr>
+  <tr><td>Talk</td><td><kbd>T</kbd> to everyone, <kbd>U</kbd> to your side</td></tr>
+  <tr><td>Sound</td><td><kbd>9</kbd> quieter, <kbd>0</kbd> louder, <kbd>8</kbd> mute</td></tr>
+  <tr><td>Get the mouse back</td><td><kbd>Esc</kbd></td></tr></table>
+  <button data-close>Close</button></dialog>
+<dialog id="edit"><h2>Your team</h2>
+  <div class="settings"><label for="t-name">Name</label><input id="t-name" type="text" maxlength="30"><label for="t-voice">Voices</label><select id="t-voice"></select><label for="t-flag">Flag</label><div class="row" style="flex-wrap:nowrap"><select id="t-flag"></select><img id="t-flagpic" alt="" width="33" height="22"></div><label for="t-grave">Grave</label><select id="t-grave"></select><label for="t-fort">Fort</label><select id="t-fort"></select></div>
+  <div id="hogs"></div>
+  <div class="row"><button id="t-save">Save</button><button id="t-random" class="quiet">Make one up</button><button class="quiet" data-close>Cancel</button></div></dialog>
+<script src="hwengine.js?v=7ff60465d4e7"></script>
+<script type="module" src="page.js?v=7ff60465d4e7"></script>
+</body>
+</html>
